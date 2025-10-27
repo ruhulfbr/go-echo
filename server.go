@@ -11,6 +11,7 @@ import (
 func main() {
 	e := echo.New()
 	e.GET("/", func(c echo.Context) error {
+
 		return c.String(http.StatusOK, "Hello, World!")
 	})
 
@@ -39,13 +40,6 @@ func show(c echo.Context) error {
 	return c.String(http.StatusOK, "team:"+team+", member:"+member)
 }
 
-func saveUser(c echo.Context) error {
-	name := c.FormValue("name")
-	email := c.FormValue("email")
-
-	return c.String(http.StatusOK, "name:"+name+", email:"+email)
-}
-
 func save(c echo.Context) error {
 	name := c.FormValue("name")
 	avatar, err := c.FormFile("avatar")
@@ -72,4 +66,19 @@ func save(c echo.Context) error {
 
 	return c.HTML(http.StatusOK, "<b>Thank you! "+name+"</b>")
 
+}
+
+type User struct {
+	Name  string `form:"name" json:"name" query:"name" query:"name"`
+	Email string `form:"email" json:"email" query:"email"`
+	Phone string `form:"phone" json:"phone" query:"phone"`
+}
+
+func saveUser(c echo.Context) error {
+	user := new(User)
+	if err := c.Bind(user); err != nil {
+		return err
+	}
+
+	return c.JSON(http.StatusOK, user)
 }
